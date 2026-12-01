@@ -13,8 +13,8 @@
 Which will give you something like:
 
 ```text
-[PCTVersion] PCT Version : pct-226-main-e52f4a4
-     [echo] OpenEdge Release 12.2.8 as of Fri Mar 25 19:01:43 EDT 2022
+[PCTVersion] PCT Version : pct-232-main-9d86c23c
+     [echo] OpenEdge Release 12.8.12 as of Mon Aug 10 11:05:59 EDT 2026
 ```
 
 * Upgrade to the latest version of PCT if possible
@@ -28,7 +28,7 @@ Which will give you something like:
 
 * JDK 11 is required
 * Modify `pct.build.properties` to match your OpenEdge installation dir
-  * If you don't want to modify the properties you can create a symbolic link using `mklink /j /d C:\\Progress\\OpenEdge-12.6 your-oe126-path` in an administrator command prompt
+  * If you don't want to modify the properties you can create a symbolic link using `mklink /j /d C:\\Progress\\OpenEdge-12.8 your-oe128-path` in an administrator command prompt
 * Make sure you **don’t** have PCT.jar in `$ANT_HOME/lib`
 * Execute `ant clean jar` to build everything (PCT.jar is created in dist/ directory)
 * Execute `ant prepare-test` to (re)generate the testbox dir, where tests are executed
@@ -43,6 +43,4 @@ docker run -it --rm -v %CD%:/pct docker.rssw.eu/progress/dlc:12.8
 cd /pct/testbox/PCTRun/test1
 # Standard unit tests
 ant -DDLC=$DLC -lib ../../../dist/PCT.jar test
-# Class documentation unit tests
-ant -DDLC=$DLC -lib ../../../dist/PCT.jar -lib ../../../lib/xmltask.jar -lib ../../../lib/ast.jar -lib ../../../lib/ast-dependencies.jar -lib ../../../lib/activation-1.1.1.jar test
 ```
