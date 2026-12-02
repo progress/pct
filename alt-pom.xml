@@ -6,7 +6,7 @@
 
   <name>PCT</name>
   <description>OpenEdge plugin for Ant</description>
-  <url>https://github.com/Riverside-Software/pct</url>
+  <url>https://github.com/progress/pct</url>
 
   <licenses>
     <license>
@@ -23,8 +23,8 @@
   </developers>
 
   <scm>
-    <connection>scm:git:git://github.com/Riverside-Software/pct.git</connection>
-    <url>https://github.com/Riverside-Software/pct</url>
+    <connection>scm:git:git://github.com/progress/pct.git</connection>
+    <url>https://github.com/progress/pct</url>
   </scm>
 
   <dependencies>
