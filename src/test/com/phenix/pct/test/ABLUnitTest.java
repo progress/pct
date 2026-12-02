@@ -36,8 +36,6 @@ import com.phenix.pct.DLCVersion;
 
 /**
  * Class for testing ABLUnit task
- * 
- * @author <a href="mailto:b.thoral@riverside-software.fr">Bastien THORAL </a>
  */
 public class ABLUnitTest extends BuildFileTestNg {
     private static final String XPATH_TESTS = "/testsuites/@tests";

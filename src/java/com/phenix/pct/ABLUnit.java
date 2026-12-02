@@ -40,8 +40,6 @@ import com.google.gson.stream.JsonWriter;
 
 /**
  * Ant task for ABLUnit tests
- * 
- * @author <a href="mailto:b.thoral@riverside-software.fr">Bastien THORAL</a>
  */
 public class ABLUnit extends PCTRun {
     private final XPath xpath = XPathFactory.newInstance().newXPath();

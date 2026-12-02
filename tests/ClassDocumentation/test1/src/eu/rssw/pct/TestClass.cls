@@ -1,7 +1,6 @@
 /*------------------------------------------------------------------------
     File        : TestClass
     Purpose     : Test fixture for documentation tasks
-    Author(s)   : Riverside Software
   ----------------------------------------------------------------------*/
 
 block-level on error undo, throw.
