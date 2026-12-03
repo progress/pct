@@ -5,7 +5,7 @@
   "customizations": {
     "vscode": {
       "extensions": [
-        "RiversideSoftware.openedge-abl-lsp@prerelease",
+        "RiversideSoftware.openedge-abl-lsp",
         "riversidesoftware.sonarlint-abl"
       ],
       "settings": {

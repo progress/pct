@@ -41,7 +41,7 @@
       "inherits": "default",
       "value": {
         "dbConnections": [
-          { "name": "empty", "connect": "-db sports -ld empty -H dbserver -S 12345", "schemaFile": "empty.df", "aliases": [ "dictdb2" ] }
+          { "name": "empty", "connect": "-db sports2020 -ld empty -H dbserver -S 12345", "schemaFile": "empty.df", "aliases": [ "dictdb2" ] }
         ]
       }
     }
