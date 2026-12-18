@@ -74,7 +74,7 @@ pipeline {
                  branch3: { testBranch('Linux-Office03', 'Corretto 11', 'Ant 1.10', 'OpenEdge-12.2', false, '12.2-Linux', 'docker.rssw.eu/progress/dlc:12.2') },
                  branch4: { testBranch('Linux-Office03', 'Corretto 11', 'Ant 1.10', 'OpenEdge-12.8', true, '12.8-Linux', 'docker.rssw.eu/progress/dlc:12.8') },
                  branch5: { testBranch('Linux-Office03', 'JDK17', 'Ant 1.10', 'OpenEdge-13.1', true, '13.1-Linux', 'docker.rssw.eu/progress/dlc:13.1') },
-                 branch6: { testBranch('Windows-Office', 'JDK17', 'Ant 1.10', 'OpenEdge-13.1', true, '13.1-Win', '') },
+                 branch6: { testBranch('Windows-Office02', 'JDK17', 'Ant 1.10', 'OpenEdge-13.1', true, '13.1-Win', '') },
                  failFast: false
       }
     }
