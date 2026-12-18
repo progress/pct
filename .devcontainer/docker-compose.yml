@@ -3,14 +3,14 @@ volumes:
 
 services:
   devcontainer:
-    image: docker.progress.com/progress/vscode:12.8
+    image: oe-docker-riverside.bed-artifactory.bedford.progress.com/progress/vscode:12.8
     platform: linux/amd64
     volumes:
       - ../:/workspaces/pct/
     command: /bin/sh -c "sleep infinity"
 
   sports2020:
-    image: docker.progress.com/progress/sp2k:12.8
+    image: oe-docker-riverside.bed-artifactory.bedford.progress.com/progress/sp2k:12.8
     platform: linux/amd64
     hostname: dbserver
     volumes:

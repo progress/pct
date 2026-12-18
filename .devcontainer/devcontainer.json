@@ -13,8 +13,7 @@
         "abl.configuration.runtimes": [
           {
             "name": "12.8",
-            "path": "/opt/progress/dlc",
-            "default": true
+            "path": "/opt/progress/dlc"
           }
         ]
       }
