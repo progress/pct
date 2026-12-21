@@ -59,7 +59,40 @@ public class JsonDocumentationTest extends BuildFileTestNg {
         Gson gson = new Gson();
         try (Reader r = new FileReader(f1); JsonReader reader = new JsonReader(r)) {
             JsonArray array = gson.fromJson(reader, JsonArray.class);
-            assertEquals(array.size(), 8);
+            assertEquals(array.size(), 9);
+            JsonObject xClass = findObject(array, CLASSNAME, "eu.rssw.pct.X");
+            JsonObject event = findObject(xClass.getAsJsonArray("events"), "name", "isSomething");
+            assertEquals(event.get("returnType").getAsString(), "V");
+            assertEquals(event.get("modifier").getAsString(), "public");
+            assertEquals(event.getAsJsonArray("parameters").size(), 1);
+
+            JsonArray datasets = xClass.getAsJsonArray("datasets");
+            JsonObject dataset = findObject(datasets, "name", "ds1");
+            assertEquals(dataset.getAsJsonArray("buffers").get(0).getAsString(), "tt1");
+            assertTrue(dataset.has("dataRelations"));
+
+            JsonArray properties = xClass.getAsJsonArray(PROPERTIES);
+            JsonObject staticProperty = findObject(properties, "name", "foo5");
+            assertTrue(staticProperty.get("static").getAsBoolean());
+            assertFalse(staticProperty.get("abstract").getAsBoolean());
+            JsonObject extentProperty = findObject(properties, "name", "foo6");
+            assertEquals(extentProperty.get("extent").getAsInt(), 3);
+            JsonObject accessorsProperty = findObject(properties, "name", "foo1");
+            assertEquals(accessorsProperty.get("getModifier").getAsString(), "public");
+            assertEquals(accessorsProperty.get("setModifier").getAsString(), "private");
+            JsonObject getterOnlyProperty = findObject(properties, "name", "foo4");
+            assertEquals(getterOnlyProperty.get("getModifier").getAsString(), "public");
+            assertTrue(getterOnlyProperty.get("setModifier").isJsonNull());
+
+            JsonObject yClass = findObject(array, CLASSNAME, "eu.rssw.pct.AbstractPropertyClass");
+            JsonObject abstractProperty =
+                    findObject(yClass.getAsJsonArray(PROPERTIES), "name", "abstractProperty");
+            assertTrue(abstractProperty.get("abstract").getAsBoolean());
+
+            JsonObject testClass = findObject(array, CLASSNAME, "eu.rssw.pct.TestClass");
+            JsonObject finalMethod = findObject(testClass.getAsJsonArray("methods"), "name",
+                    "DoSomething");
+            assertTrue(finalMethod.get("final").getAsBoolean());
         } catch (IOException caught) {
             fail("Unable to read out.json", caught);
         }
@@ -69,7 +102,7 @@ public class JsonDocumentationTest extends BuildFileTestNg {
         Gson gson2 = new Gson();
         try (Reader r = new FileReader(f2); JsonReader reader = new JsonReader(r)) {
             JsonArray array = gson2.fromJson(reader, JsonArray.class);
-            assertEquals(array.size(), 8);
+            assertEquals(array.size(), 9);
         } catch (IOException caught) {
             fail("Unable to read out.json", caught);
         }
@@ -192,5 +225,15 @@ public class JsonDocumentationTest extends BuildFileTestNg {
         } catch (IOException caught) {
             fail("Unable to read out.json", caught);
         }
+    }
+
+    private JsonObject findObject(JsonArray array, String field, String value) {
+        for (int i = 0; i < array.size(); i++) {
+            JsonObject object = array.get(i).getAsJsonObject();
+            if (object.has(field) && value.equals(object.get(field).getAsString()))
+                return object;
+        }
+        fail("Unable to find object with " + field + "=" + value);
+        return null;
     }
 }

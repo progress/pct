@@ -10,7 +10,7 @@ class eu.rssw.pct.X serializable use-widget-pool:
   /**
    Public property foo1 
    */
-  define public property foo1 as char get. set.
+  define public property foo1 as char get. private set.
   /**
   
    Public property foo2 
@@ -19,6 +19,7 @@ class eu.rssw.pct.X serializable use-widget-pool:
   define private property foo3 as class eu.rssw.pct.X get. set.
   define property foo4 as char get.
   define public static property foo5 as char get.
+  define public property foo6 as char extent 3 get. set.
 
   define temp-table tt1 no-undo
     field fld1 as char

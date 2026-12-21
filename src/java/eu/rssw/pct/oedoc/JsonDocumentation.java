@@ -66,12 +66,16 @@ import eu.rssw.pct.RCodeInfo;
 import eu.rssw.pct.RCodeInfo.InvalidRCodeException;
 import eu.rssw.pct.elements.DataType;
 import eu.rssw.pct.elements.IAccessibleElement;
+import eu.rssw.pct.elements.IDataRelationElement;
+import eu.rssw.pct.elements.IDatasetElement;
+import eu.rssw.pct.elements.IEventElement;
 import eu.rssw.pct.elements.IMethodElement;
 import eu.rssw.pct.elements.IParameter;
 import eu.rssw.pct.elements.IPropertyElement;
 import eu.rssw.pct.elements.ITableElement;
 import eu.rssw.pct.elements.ITypeInfo;
 import eu.rssw.pct.elements.PrimitiveDataType;
+import eu.rssw.pct.elements.v11.PropertyElementV11;
 
 /**
  * Generate JSON documentation from OpenEdge classes
@@ -307,6 +311,25 @@ public class JsonDocumentation extends PCT {
         }
         ofile.endArray();
 
+        ofile.name("events").beginArray();
+        for (IEventElement event : info.getEvents()) {
+            ofile.beginObject();
+            ofile.name("name").value(event.getName());
+            ofile.name("returnType")
+                    .value(event.getReturnType().getPrimitive() == PrimitiveDataType.CLASS
+                            ? event.getReturnType().getClassName()
+                            : event.getReturnType().getPrimitive().getSignature());
+            ofile.name("delegateName").value(event.getDelegateName());
+            ofile.name("abstract").value(event.isAbstract());
+            ofile.name("static").value(event.isStatic());
+            ofile.name("modifier").value(getModifier(event));
+            ofile.name("parameters").beginArray();
+            writeParameters(ofile, event.getParameters());
+            ofile.endArray();
+            ofile.endObject();
+        }
+        ofile.endArray();
+
         ofile.name("constructors").beginArray();
         for (IMethodElement methd : info.getMethods()) {
             if (methd.isConstructor())
@@ -330,11 +353,39 @@ public class JsonDocumentation extends PCT {
                             ? prop.getVariable().getDataType().getClassName()
                             : prop.getVariable().getDataType().getPrimitive().getSignature());
             ofile.name("modifier").value(getModifier(prop));
+            ofile.name("abstract").value(prop.isAbstract());
+            ofile.name("static").value(prop.isStatic());
+            ofile.name("extent").value(prop.getVariable().getExtent());
+            ofile.name("getModifier").value(getPropertyAccessorModifier(prop, true));
+            ofile.name("setModifier").value(getPropertyAccessorModifier(prop, false));
             writeComments(ofile, getJavadoc(prop, unit));
             Variable v = unit.getRootScope().lookupVariable(prop.getName());
             if ((v != null) && (v.getDefineNode() != null)
                     && v.getDefineNode().getStatement().isIStatement())
                 writeDeprecatedInfo(v.getDefineNode().getStatement().asIStatement(), ofile);
+            ofile.endObject();
+        }
+        ofile.endArray();
+
+        ofile.name("datasets").beginArray();
+        for (IDatasetElement dataset : info.getDatasets()) {
+            ofile.beginObject();
+            ofile.name("name").value(dataset.getName());
+            ofile.name("modifier").value(getModifier(dataset));
+            ofile.name("buffers").beginArray();
+            for (String buffer : dataset.getBufferNames()) {
+                ofile.value(buffer);
+            }
+            ofile.endArray();
+            ofile.name("dataRelations").beginArray();
+            for (IDataRelationElement relation : dataset.getDataRelations()) {
+                ofile.beginObject();
+                ofile.name("parentBuffer").value(relation.getParentBufferName());
+                ofile.name("childBuffer").value(relation.getChildBufferName());
+                ofile.name("fieldPairs").value(relation.getFieldPairs());
+                ofile.endObject();
+            }
+            ofile.endArray();
             ofile.endObject();
         }
         ofile.endArray();
@@ -353,6 +404,30 @@ public class JsonDocumentation extends PCT {
         ofile.endObject();
     }
 
+    private String getPropertyAccessorModifier(IPropertyElement property, boolean getter) {
+        IMethodElement accessor = getter ? property.getGetter() : property.getSetter();
+        if (accessor != null)
+            return getModifier(accessor);
+        if (!(property instanceof PropertyElementV11))
+            return null;
+
+        // Automatic accessors may have access flags but no method descriptor.
+        int flags = ((PropertyElementV11) property).getFlags();
+        if ((flags & (getter ? PropertyElementV11.PUBLIC_GETTER : PropertyElementV11.PUBLIC_SETTER)) != 0)
+            return "public";
+        if ((flags & (getter ? PropertyElementV11.PROTECTED_GETTER : PropertyElementV11.PROTECTED_SETTER)) != 0)
+            return "protected";
+        if ((flags & (getter ? PropertyElementV11.PRIVATE_GETTER : PropertyElementV11.PRIVATE_SETTER)) != 0)
+            return "private";
+        if ((flags & (getter ? PropertyElementV11.PACKAGE_PROTECTED_GETTER
+                : PropertyElementV11.PACKAGE_PROTECTED_SETTER)) != 0)
+            return "package-protected";
+        if ((flags & (getter ? PropertyElementV11.PACKAGE_PRIVATE_GETTER
+                : PropertyElementV11.PACKAGE_PRIVATE_SETTER)) != 0)
+            return "package-private";
+        return null;
+    }
+
     private void writeMethod(JsonWriter ofile, IMethodElement methd, ParseUnit unit)
             throws IOException {
         ofile.beginObject();
@@ -365,6 +440,7 @@ public class JsonDocumentation extends PCT {
         ofile.name("abstract").value(methd.isAbstract());
         ofile.name("static").value(methd.isStatic());
         ofile.name("extent").value(methd.getExtent());
+        ofile.name("final").value(methd.isFinal());
         ofile.name("modifier").value(getModifier(methd));
 
         Routine routine = getRoutine(methd, unit);
@@ -375,7 +451,13 @@ public class JsonDocumentation extends PCT {
         writeComments(ofile, comments);
 
         ofile.name("parameters").beginArray();
-        for (IParameter prm : methd.getParameters()) {
+        writeParameters(ofile, methd.getParameters());
+        ofile.endArray();
+        ofile.endObject();
+    }
+
+    private void writeParameters(JsonWriter ofile, IParameter[] parameters) throws IOException {
+        for (IParameter prm : parameters) {
             ofile.beginObject();
             ofile.name("name").value(prm.getName());
             ofile.name("extent").value(prm.getExtent());
@@ -401,8 +483,6 @@ public class JsonDocumentation extends PCT {
             }
             ofile.endObject();
         }
-        ofile.endArray();
-        ofile.endObject();
     }
 
     private String getModifier(IAccessibleElement elem) {
