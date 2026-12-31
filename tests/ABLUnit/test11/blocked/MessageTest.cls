@@ -1,0 +1,10 @@
+BLOCK-LEVEL ON ERROR UNDO, THROW.
+
+CLASS MessageTest:
+
+  @Test.
+  METHOD PUBLIC VOID waitForAnswer():
+    MESSAGE "Nobody will answer" VIEW-AS ALERT-BOX.
+  END METHOD.
+
+END CLASS.

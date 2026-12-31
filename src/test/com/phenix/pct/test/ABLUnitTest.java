@@ -155,4 +155,39 @@ public class ABLUnitTest extends BuildFileTestNg {
         assertEquals(xpath.evaluate(XPATH_FAILURES, inputSource), "0");
         assertEquals(xpath.evaluate(XPATH_ERRORS, inputSource), "0");
     }
+
+    // .NET event loop, not available in batch mode
+    @Test(groups = {"v11", "win"})
+    public void test11() throws XPathExpressionException {
+        configureProject("ABLUnit/test11/build.xml");
+        InputSource inputSource = new InputSource("ABLUnit/test11/results.xml");
+
+        executeTarget("batch");
+        assertEquals(xpath.evaluate(XPATH_TESTS, inputSource), "1");
+        assertEquals(xpath.evaluate(XPATH_ERRORS, inputSource), "1");
+
+        executeTarget("no-batch");
+        assertEquals(xpath.evaluate(XPATH_TESTS, inputSource), "1");
+        assertEquals(xpath.evaluate(XPATH_FAILURES, inputSource), "0");
+        assertEquals(xpath.evaluate(XPATH_ERRORS, inputSource), "0");
+    }
+
+    // Timeout is mandatory without batch mode
+    @Test(groups = {"v11", "win"})
+    public void test12() {
+        configureProject("ABLUnit/test11/build.xml");
+        expectBuildException("no-timeout", "No timeout");
+        expectBuildException("invalid-timeout", "Invalid timeout");
+    }
+
+    // Session waiting for an answer is killed, and previous results are not used
+    @Test(groups = {"v11", "win"})
+    public void test13() {
+        configureProject("ABLUnit/test11/build.xml");
+        executeTarget("no-batch");
+        assertTrue(new File("ABLUnit/test11/results.xml").exists());
+        expectBuildException("blocked", "Timeout");
+        assertFalse(new File("ABLUnit/test11/results.xml").exists());
+        expectBuildException("blocked-no-fail", "No results");
+    }
 }
