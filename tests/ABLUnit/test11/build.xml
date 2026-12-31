@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<project name="ABLUnit-test11">
+  <taskdef resource="PCT.properties" />
+
+  <target name="batch">
+    <ABLUnit dlcHome="${DLC}" graphicalMode="true">
+      <fileset dir="loop" includes="*.cls" />
+      <propath location="loop" />
+    </ABLUnit>
+  </target>
+
+  <target name="no-batch">
+    <ABLUnit dlcHome="${DLC}" graphicalMode="true" batchMode="false" timeout="60000">
+      <fileset dir="loop" includes="*.cls" />
+      <propath location="loop" />
+    </ABLUnit>
+  </target>
+
+  <target name="no-timeout">
+    <ABLUnit dlcHome="${DLC}" graphicalMode="true" batchMode="false">
+      <fileset dir="loop" includes="*.cls" />
+      <propath location="loop" />
+    </ABLUnit>
+  </target>
+
+  <target name="invalid-timeout">
+    <ABLUnit dlcHome="${DLC}" graphicalMode="true" batchMode="false" timeout="0">
+      <fileset dir="loop" includes="*.cls" />
+      <propath location="loop" />
+    </ABLUnit>
+  </target>
+
+  <target name="blocked">
+    <ABLUnit dlcHome="${DLC}" graphicalMode="true" batchMode="false" timeout="10000">
+      <fileset dir="blocked" includes="*.cls" />
+      <propath location="blocked" />
+    </ABLUnit>
+  </target>
+
+  <target name="blocked-no-fail">
+    <ABLUnit dlcHome="${DLC}" graphicalMode="true" batchMode="false" timeout="10000" failOnError="false">
+      <fileset dir="blocked" includes="*.cls" />
+      <propath location="blocked" />
+    </ABLUnit>
+  </target>
+
+</project>

@@ -50,6 +50,7 @@ public class ABLUnit extends PCTRun {
     private String[] testCase;
     private boolean writeLog;
     private boolean haltOnFailure;
+    private Integer timeout;
 
     // Internal use
     private int jsonID = -1;
@@ -90,6 +91,25 @@ public class ABLUnit extends PCTRun {
      */
     public void setTestCase(String testCase) {
         this.testCase = testCase.split(",");
+    }
+
+    /**
+     * Use batch mode (-b), which is the default. Tests which require the .NET event loop can't be executed in batch mode. As
+     * nobody can answer a message box during a build, timeout is mandatory when batch mode is disabled.
+     * 
+     * @param batchMode Boolean
+     */
+    public void setBatchMode(boolean batchMode) {
+        runAttributes.setBatchMode(batchMode);
+    }
+
+    /**
+     * Kill the session if tests are not completed after this delay
+     * 
+     * @param timeout Delay in milliseconds
+     */
+    public void setTimeout(Integer timeout) {
+        this.timeout = timeout;
     }
 
     /**
@@ -166,6 +186,16 @@ public class ABLUnit extends PCTRun {
             cleanup();
             throw new BuildException("No fileset found.");
         }
+
+        if (timeout != null && timeout <= 0) {
+            cleanup();
+            throw new BuildException(Messages.getString("ABLUnit.2"));
+        }
+        if (!runAttributes.isBatchMode() && timeout == null) {
+            cleanup();
+            throw new BuildException(Messages.getString("ABLUnit.3"));
+        }
+
         // Display warning message if test directories are not found in PROPATH
         // Only first entry is tested as all entries have the same basedir in FileSet object
         for (FileSet fs : testFilesets) {
@@ -196,10 +226,14 @@ public class ABLUnit extends PCTRun {
         setParameter("CFG=" + json.getAbsolutePath());
         setNoErrorOnQuit(true);
 
+        File results = new File(destDir, "results." + format);
+        // No results are written after a timeout, so don't read those of a previous execution
+        if (timeout != null)
+            deleteFile(results);
+
         // Run PCTRun
         super.execute();
 
-        File results = new File(destDir, "results." + format);
         if (!results.exists())
             throw new BuildException(results.getAbsolutePath() + " not found");
 
@@ -218,6 +252,13 @@ public class ABLUnit extends PCTRun {
             throw new BuildException("Unable to parse results file", caught);
         }
 
+    }
+
+    @Override
+    protected void prepareExecTask() {
+        super.prepareExecTask();
+        if (timeout != null)
+            exec.setTimeout(timeout);
     }
 
     /**

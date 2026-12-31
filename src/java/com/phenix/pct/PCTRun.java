@@ -649,6 +649,12 @@ public class PCTRun extends PCT implements IRunAttributes {
             bw.write(MessageFormat.format(this.getProgressProcedures().getInitString(), isVerbose(),
                     runAttributes.useNoErrorOnQuit()));
 
+            // Without batch mode, the session would wait for the space bar after MESSAGE statements
+            if (!runAttributes.isBatchMode()) {
+                bw.write("PAUSE 0 BEFORE-HIDE.");
+                bw.newLine();
+            }
+
             // XCode session key
             if ((runAttributes.getXCodeSessionKey() != null) && !runAttributes.getXCodeSessionKey().trim().isEmpty()) {
                 bw.write(MessageFormat.format(this.getProgressProcedures().getXCodeSessionKey(),
